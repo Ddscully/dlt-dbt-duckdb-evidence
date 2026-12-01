@@ -32,7 +32,9 @@ modern_data_stack:
       # need the old one. `config_options` reaches `duckdb.connect()`, so it acts
       # when dbt creates the file. The same key under `settings:` is accepted
       # and does nothing, because it is applied after the file exists.
-      # `publish/export_warehouse.py` holds the same value.
+      # `publish/export_warehouse.py` holds the same value. Under DuckDB 2 it
+      # keeps the site building whenever dbt creates the file: locally, and in
+      # CI with no release to borrow history from (docs/decisions/0025).
       config_options:
         storage_compatibility_version: v1.0.0
       extensions:
