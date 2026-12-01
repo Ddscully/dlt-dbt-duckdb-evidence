@@ -15,6 +15,27 @@ linter, formatter and type checker those pins serve behave is
 (`/`), `npm` (`/reports`), `docker-compose` (`/`) and `docker` (`/` and
 `/.devcontainer`) — monthly, each grouped to a single PR.
 
+- **Security updates are on, and they ignore the schedule.** They are a
+  repository setting rather than a line in the file, so the file shows only their
+  grouping: each entry Dependabot can send one to (`github-actions`, `uv`,
+  `npm`) has a second group with `applies-to: security-updates`. Before it,
+  turning them on opened one PR per package, fifteen at once, against advisories
+  that were all in transitive dependencies. `open-pull-requests-limit` does not
+  cap them.
+  - **An npm PR's green checks say nothing about the site.** `ci.yml` never runs
+    npm and `pages.yml` builds only on a push to `main`, so build `reports/`
+    from the PR's lockfile before merging one. A git worktree keeps the main
+    checkout's `node_modules` intact, and
+    `EVIDENCE_SOURCE__warehouse__filename`, relative, points its build at the
+    real warehouse (`building-evidence-reports`).
+  - **Some npm advisories Evidence itself holds open.** Dependabot reports
+    `security_update_not_possible` for `@sveltejs/kit`, `zod`,
+    `@sveltejs/adapter-static`, `minimatch` and `glob`: `@evidence-dev/evidence`
+    pins `@sveltejs/kit@2.8.4` and `@sveltejs/adapter-static@3.0.1` exactly, and
+    the patched `minimatch` and `glob` would downgrade `core-components`. Its
+    suggested way out is an npm `overrides` entry, which would run Evidence on
+    a version it was never built against, so these wait on a decision about the
+    BI layer, not on a merge.
 - **It exists because green CI proves nothing about versions.** Every action sat
   on a Node 20 major for months while `ci.yml` passed, until the runners started
   warning that they were forcing those actions onto Node 24. Nothing in the repo
