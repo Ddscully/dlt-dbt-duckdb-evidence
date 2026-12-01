@@ -354,6 +354,7 @@ def test_the_polars_output_is_labelled_where_dbt_cannot_see_it():
                 "cohort_month": "2010-01",
                 "first_order_date": dt.date(2010, 1, 1),
                 "last_order_date": dt.date(2011, 1, i + 1),
+                "last_purchase_date": dt.date(2011, 1, i + 1),
                 "n_orders": i + 1,
                 "net_revenue_gbp": 100.0 * (i + 1),
                 "avg_order_value_gbp": 100.0,

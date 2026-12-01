@@ -172,6 +172,7 @@ EXTRA_CLASSIFICATIONS: dict[tuple[str, str, str], str] = {
     ("analytics", "retail_rfm", "cohort_month"): "quasi_identifier",
     ("analytics", "retail_rfm", "first_order_date"): "quasi_identifier",
     ("analytics", "retail_rfm", "last_order_date"): "quasi_identifier",
+    ("analytics", "retail_rfm", "last_purchase_date"): "quasi_identifier",
     ("analytics", "retail_rfm", "monetary_gbp"): "quasi_identifier",
 }
 

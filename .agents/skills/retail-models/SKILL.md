@@ -194,7 +194,14 @@ one; the page is `retail.md`.
     *overlapping* conditions, so the label depends on branch order — invisible in
     review. Monetary is deliberately not in the grid: R and F say what the
     relationship is doing, M says what it is worth.
-  - Champions are 14.9% of the identified base and 62.6% of its revenue.
+  - **Recency runs to `last_purchase_date`, never to `last_order_date`.** The
+    second is the last invoice of any kind, and 638 customers (10.8%) return
+    something after their last order, a median of 9 days and up to 494 later.
+    Measured to the return, they score as recent buyers: 235 recency scores and
+    148 segments moved when recency moved to the purchase, in both directions,
+    because the quintile break points move with them. Both dates ship in
+    `analytics.retail_rfm`, so the table says what `recency_days` counts to.
+  - Champions are 14.9% of the identified base and 62.5% of its revenue.
 ### First-order value against lifetime value
 
 - **`dim_retail_customer.first_order_gbp` is the page's only forward-looking

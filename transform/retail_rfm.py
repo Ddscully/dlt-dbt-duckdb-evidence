@@ -118,7 +118,10 @@ def build_retail_rfm(customers: pl.LazyFrame, as_of_date: dt.date) -> pl.LazyFra
     """
     scored = customers.with_columns(
         pl.lit(as_of_date).alias("as_of_date"),
-        (pl.lit(as_of_date) - pl.col("last_order_date")).dt.total_days().alias("recency_days"),
+        # To the last *purchase*. `last_order_date` is the last invoice of any
+        # kind, and for 638 customers that is a return after their last order:
+        # measured to it, they score as recent buyers, which moved 148 segments.
+        (pl.lit(as_of_date) - pl.col("last_purchase_date")).dt.total_days().alias("recency_days"),
         pl.col("n_orders").alias("frequency"),
         # Net of returns: a customer who bought GBP 10k and returned GBP 9k is
         # not a GBP 10k customer.
@@ -152,6 +155,8 @@ def build_retail_rfm(customers: pl.LazyFrame, as_of_date: dt.date) -> pl.LazyFra
             "cohort_month",
             "first_order_date",
             "last_order_date",
+            # Beside `recency_days`, so the table says what that is measured to.
+            "last_purchase_date",
             "recency_days",
             "frequency",
             "monetary_gbp",

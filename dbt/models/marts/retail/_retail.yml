@@ -397,6 +397,12 @@ models:
       - dbt_utils.expression_is_true:
           name: dim_retail_customer_last_order_is_not_before_first
           arguments: {expression: "last_order_date >= first_order_date"}
+      # The last purchase is a purchase (so not before the first one) and an
+      # invoice (so not after the last one of any kind).
+      - dbt_utils.expression_is_true:
+          name: dim_retail_customer_last_purchase_sits_between_first_order_and_last_invoice
+          arguments:
+            expression: "last_purchase_date between first_order_date and last_order_date"
     columns:
       - name: customer_id
         data_type: VARCHAR
@@ -457,12 +463,26 @@ models:
         data_type: DATE
         meta:
           pii: quasi_identifier
-        description: Date of the last invoice of any kind, cancellations included.
+        description: >
+          Date of the last invoice of any kind, cancellations included. For when
+          the customer last bought, read `last_purchase_date`: 638 customers
+          (10.8%) return something after their last purchase.
+      - name: last_purchase_date
+        data_type: DATE
+        meta:
+          pii: quasi_identifier
+        description: >
+          Date of the last purchase invoice, the counterpart of `first_order_date`.
+          RFM's recency is measured to it (`analytics.retail_rfm`).
+        data_tests: [not_null]
       - name: tenure_days
         data_type: BIGINT
         meta:
           additivity: additive
-        description: Zero for the 1,626 customers who ordered once — a fact, not a gap.
+        description: >
+          Days from the first purchase to the last, so a return afterwards does not
+          lengthen it. Zero for the 1,626 customers who ordered once — a fact, not a
+          gap.
         data_tests:
           - dbt_utils.accepted_range:
               arguments: {min_value: 0}
