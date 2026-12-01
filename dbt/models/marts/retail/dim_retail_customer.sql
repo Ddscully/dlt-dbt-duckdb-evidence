@@ -86,7 +86,9 @@ select
     f.cohort_month,
     a.last_order_date,
     f.last_purchase_date,
-    date_diff('day', f.first_order_date, a.last_order_date) as tenure_days,
+    -- Purchase to purchase, as recency is: to `last_order_date`, a return
+    -- after the last order lengthened a customer's buying life.
+    date_diff('day', f.first_order_date, f.last_purchase_date) as tenure_days,
     a.n_orders,
     a.n_cancellations,
     a.n_active_months,

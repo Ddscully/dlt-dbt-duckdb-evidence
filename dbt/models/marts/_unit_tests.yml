@@ -1199,12 +1199,14 @@ unit_tests:
       returning in February, so reading the purchase date off every invoice
       gives February and fails here. C4's two purchases hold it to `max`
       rather than `min`, which agree for every customer who bought on one day.
+      `tenure_days` runs to the same date, so C2's is 0, one order and a
+      return, where measured to the return it was 31.
     given: *customer_fixture
     expect:
       rows:
-        - {customer_id: "C2", last_order_date: "2024-02-15", last_purchase_date: "2024-01-15"}
-        - {customer_id: "C3", last_order_date: "2024-03-01", last_purchase_date: "2024-03-01"}
-        - {customer_id: "C4", last_order_date: "2024-02-20", last_purchase_date: "2024-02-20"}
+        - {customer_id: "C2", last_order_date: "2024-02-15", last_purchase_date: "2024-01-15", tenure_days: 0}
+        - {customer_id: "C3", last_order_date: "2024-03-01", last_purchase_date: "2024-03-01", tenure_days: 0}
+        - {customer_id: "C4", last_order_date: "2024-02-20", last_purchase_date: "2024-02-20", tenure_days: 31}
 
   - name: co2_versions_keep_an_estimate_that_was_added_or_set_to_null
     model: fct_co2_estimate_versions

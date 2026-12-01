@@ -479,7 +479,10 @@ models:
         data_type: BIGINT
         meta:
           additivity: additive
-        description: Zero for the 1,626 customers who ordered once — a fact, not a gap.
+        description: >
+          Days from the first purchase to the last, so a return afterwards does not
+          lengthen it. Zero for the 1,626 customers who ordered once — a fact, not a
+          gap.
         data_tests:
           - dbt_utils.accepted_range:
               arguments: {min_value: 0}
