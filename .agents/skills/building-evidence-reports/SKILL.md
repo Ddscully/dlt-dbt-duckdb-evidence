@@ -117,7 +117,18 @@ file there, then `npm run sources`.
 
 The site's DuckDB reader needs the old storage format, so `dbt/profiles.yml`
 asks for it (`config_options`), and the release does the same
-(`publishing-a-release`).
+(`publishing-a-release`). `evidence sources` reads the warehouse through
+`@duckdb/node-api` 1.4, which opens storage versions 64 to 67 only, so under
+DuckDB 2 that setting is what keeps the site building
+([`docs/decisions/0025-the-site-reads-a-v1-format-warehouse.md`](../../../docs/decisions/0025-the-site-reads-a-v1-format-warehouse.md)).
+
+**Only `sources:strict` fails on a warehouse the reader cannot open.** Against a
+file at DuckDB 2's default format, plain `npm run sources` printed
+`Error connecting to datasource warehouse` and exited 0; `npm run sources:strict`
+exited 1 on the same file. A build after a failed sources step still exits 0 and
+writes the errors into the pages. `just report` and `just report-clean` go
+through `publish/build_report.py`, which runs the strict variant and stops, so
+run that one by hand too.
 
 ### Pointing a build at a different warehouse
 
