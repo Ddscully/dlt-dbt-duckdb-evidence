@@ -10,10 +10,13 @@ published table's row count and year span, and `release-data.yml` compares
 against it before uploading.
 
 Measured across the five releases from `data-2026-07-30` to `data-2026-09-01`:
-no published table ever lost a row or a year at either end, and the largest
-change was +0.15%. So one threshold serves every table; they differ only in how
-fast they grow, which is not a failure. A deliberate drop is accepted with
-`--accept-drop`, which `release-data.yml` takes as a dispatch input.
+no published table lost a row or a year at either end, and the largest change
+was +0.15%. Since then a table has lost rows only to a fix that removed them on
+purpose: two currencies at `data-2026-10-01` (#130) and the retail lines loaded
+twice at `data-2026-10-30` (#152), each published with the drop accepted. So one
+threshold serves every table; they differ only in how fast they grow, which is
+not a failure. A deliberate drop is accepted with `--accept-drop`, which
+`release-data.yml` takes as a dispatch input.
 """
 
 from __future__ import annotations
@@ -28,8 +31,9 @@ from publish.export_warehouse import EXPORT_DIR
 
 CURRENT_MANIFEST = Path(EXPORT_DIR) / "manifest.json"
 
-# A fraction of the previous release's rows. Nothing has ever shrunk, so this
-# is headroom for an upstream correction, not for normal movement. One country
+# A fraction of the previous release's rows. Only a deliberate fix has ever
+# shrunk a table, so this is headroom for an upstream correction, not for
+# normal movement. One country
 # is about 0.4% of `marts.fct_emissions_energy`, so losing one shows in the
 # report and passes; losing three fails.
 MAX_DROP = 0.01

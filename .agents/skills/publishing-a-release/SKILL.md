@@ -379,9 +379,13 @@ that went.
   carried `table`/`rows`/`years` unchanged since the first release, and is one
   small asset. `pipeline_tables` is replaced every run and its Parquet is not a
   contract.
-- **One threshold, not one per table, because nothing has ever shrunk.** Measured
-  over the five releases `data-2026-07-30` → `data-2026-09-01`: no published
-  table lost a row or a year, and the largest change was +0.15%. Tables differ
+- **One threshold, not one per table, because only a deliberate fix has ever
+  shrunk a table.** Measured over the five releases `data-2026-07-30` →
+  `data-2026-09-01`: no published table lost a row or a year, and the largest
+  change was +0.15%. The two shrinks since were fixes, each dispatched with
+  `accept_volume_drop`: `data-2026-10-01` dropped two currencies (#130), and
+  `data-2026-10-30` the retail lines loaded twice (#152). Below the threshold,
+  the FX tables' −0.96% at the first passed unflagged, as it should. Tables differ
   only in how fast they *grow*, which is not a failure. One country is about 0.4%
   of `marts.fct_emissions_energy`, so losing one shows in the report and passes;
   losing three fails.

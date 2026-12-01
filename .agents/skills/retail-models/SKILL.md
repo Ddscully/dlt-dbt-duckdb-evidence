@@ -322,15 +322,11 @@ reimplemented by one. The bar set and what it was chosen over are
   hardly ever on Saturdays (136,531 lines against 402), and it closes on exactly the days TARGET does, so no weekday closure ever
   coincides with an order. A model assuming "weekend" means Saturday and Sunday
   equally reads it backwards.
-- **`fct_retail_order_line` carries a plain `year` beside `iso_year`**, because
-  the lake partitions on it. The two agree on every row *only* because the
-  business shuts 23 December to 4 January, so nothing lands on the three days a
-  year where ISO week 1 crosses the new year. Partitioning on `iso_year` would be
-  correct today and wrong the first New Year they trade.
-- **It is the only table whose lake partitioning is sensible**: 1.07M rows over
-  three years is three files of 13 MB / 12 MB / 836 kB, against the CO2
-  archive's 275 files averaging 47 kB. The grain is a transaction and the
-  partition is a year, so the ratio is 350,000:1 rather than 150:1.
+- **`fct_retail_order_line` carries a plain `year` beside `iso_year`.** The two
+  agree on every row *only* because the business shuts 23 December to 4 January,
+  so nothing lands on the three days a year where ISO week 1 crosses the new
+  year. Grouping by `iso_year` where a calendar year is meant would be correct
+  today and wrong the first New Year they trade.
 - **The fixture is selected by shape, not sampled.** A 4% random draw keeps the
   volume and loses all six `A` adjustments and the single positive `C` line.
   `RETAIL_FIXTURE_SELECTION` in `scripts/record_fixtures.py` picks each shape

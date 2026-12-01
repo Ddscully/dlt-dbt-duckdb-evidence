@@ -284,8 +284,8 @@ so a tool schema and its handler cannot drift apart unnoticed.
   that appears in no tool output and not in the question is listed under the
   answer: `Not in any tool output, so check before quoting: …`. Signs and
   thousands separators are ignored and numbers compare by value, so "fell
-  3.19%" quotes "-3.19%" and "€56,156" quotes "€56,156.00"; a rounded
-  figure (€2.2m for €2,227.6k) is flagged, which is the point of asking for
+  2.71%" quotes "-2.71%" and "€56,156" quotes "€56,156.00"; a rounded
+  figure (€1.8m for €1,847.7k) is flagged, which is the point of asking for
   exact quotes.
 
 What no check here catches:

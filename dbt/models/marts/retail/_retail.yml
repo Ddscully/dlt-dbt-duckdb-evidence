@@ -133,12 +133,12 @@ models:
         meta:
           additivity: not_a_measure
         description: >
-          Calendar year, and the Parquet lake's partition column. Carried
-          explicitly rather than reusing the `iso_year` beside it: the two agree
-          on every row here only because the business shuts from 23 December to
-          4 January, so no order lands on a day where ISO week 1 crosses the new
-          year. Partitioning on `iso_year` would be correct today and wrong the
-          first New Year they trade.
+          Calendar year. Carried explicitly rather than reusing the `iso_year`
+          beside it: the two agree on every row here only because the business
+          shuts from 23 December to 4 January, so no order lands on a day where
+          ISO week 1 crosses the new year. Grouping by `iso_year` where a calendar
+          year is meant would be correct today and wrong the first New Year they
+          trade.
         data_tests: [not_null]
       - name: iso_year
         data_type: INTEGER
@@ -146,7 +146,7 @@ models:
           additivity: not_a_measure
         description: >
           ISO 8601 year of `invoice_date`, from `dim_date`. Pairs with `iso_week`; see
-          `year` for why it is not the partition column.
+          `year` for why it does not stand in for the calendar year.
       - name: iso_week
         data_type: INTEGER
         meta:
