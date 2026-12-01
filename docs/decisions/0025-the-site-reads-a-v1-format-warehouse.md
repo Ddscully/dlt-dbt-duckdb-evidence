@@ -1,6 +1,6 @@
 # 0025. The site stays on Evidence, reading a warehouse written in DuckDB's v1.0.0 storage format
 
-Status: accepted 2026-12-01
+Status: accepted 2026-12-01 (#216)
 
 ## Context
 
