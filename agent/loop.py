@@ -14,7 +14,7 @@ measured doing without it:
 * **Every number in the answer is checked against the tool output.** A number
   that appears in no tool output, and not in the question, is listed under the
   answer as unverified. The check is on digits, so a model that writes
-  "two-thirds" gets past it, and one that rounds €2,227.6k to €2.2m is flagged
+  "two-thirds" gets past it, and one that rounds €1,847.7k to €1.8m is flagged
   for it: quoting exactly is the instruction. Prose is not checked at all: a
   model has written "the full calendar years" above a note saying 1–31
   December, and a figure copied onto the wrong bar passes too.
@@ -95,7 +95,7 @@ def _numbers(text: str) -> list[str]:
 def unverified(answer: str, sources: Sequence[str]) -> tuple[str, ...]:
     """The numbers in `answer` that appear in none of `sources`, in order, once each.
 
-    Signs are ignored ("fell 3.19%" quotes "-3.19%"), numbers compare by value
+    Signs are ignored ("fell 2.71%" quotes "-2.71%"), numbers compare by value
     ("56,156" quotes "56,156.00"), and the unit is ignored too, so a
     figure copied onto the wrong bar passes: this catches invented arithmetic,
     not misattribution.

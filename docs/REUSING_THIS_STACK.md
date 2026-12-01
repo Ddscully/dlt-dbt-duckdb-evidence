@@ -514,9 +514,19 @@ Postgres and the Parquet in a bucket (`LAKEHOUSE_CATALOG`,
 `LAKEHOUSE_DATA_PATH`, both opt-in and both exercised in CI). That leaves the
 dbt file as the only single-writer thing left, which is a much smaller problem
 than the one you started with. Then a real warehouse, and `dbt/profiles.yml`
-grows the targets §1 says it should. The layer that changes is the profile and the two Polars files; the models, the
-tests, the contracts, the exposures and the release all port unchanged, which is
-the argument for the shape rather than for the file.
+grows the targets §1 says it should. That step is a port, not a profile change,
+and it has not been tried
+([`FOR_REVIEWERS.md` §4](FOR_REVIEWERS.md#4-what-breaks-at-1000) says the same).
+The models are written in DuckDB's SQL: `arg_max` and `arg_min`,
+`generate_series` and `range` under `unnest`, `strftime`, `make_date`, `filter`
+clauses on aggregates and an `asof join` each need the new warehouse's spelling.
+The two Polars files read through DuckDB and change too, and the release is built
+around shipping the DuckDB file itself. What carries over as written is the shape
+around the SQL: the layers, the asset keys that wire them, dbt's groups, access
+and exposures, the yml tests (though a few `expression_is_true` arguments are
+DuckDB SQL as well, such as `dim_date`'s `date_diff('day', …)`), and each
+contract's columns, whose declared types still need checking against the new
+warehouse's names. That is the argument for the shape rather than for the file.
 
 ## 9. What doesn't transfer
 

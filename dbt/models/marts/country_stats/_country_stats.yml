@@ -64,8 +64,10 @@ models:
 
       `is_revised` is the interesting filter, and it is **all false on a
       warehouse built from scratch** — a snapshot can only record a revision it
-      was present for. That is also why the published copy is unrevised: the
-      Pages and release workflows both start from an empty DuckDB file.
+      was present for. The Pages and release workflows each start from an empty
+      DuckDB file but restore the previous release's `history` first, so the
+      published snapshot is carried forward, and a revision shows there once OWID
+      restates a year an earlier release already held.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

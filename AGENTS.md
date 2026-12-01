@@ -379,9 +379,10 @@ the boundary is `publishing-a-release`. Two things not to need it for:
     on that choice alone.
   - **"Latest year" is per column, not per table.** Coverage thins unevenly —
     `co2_mt` holds 215 countries where `primary_energy_twh` has 79 — so read
-    `reports/sources/warehouse/latest_years.sql`, never a literal. It is the
-    latest *observed* year, because `stg_wdi` cuts WDI at `current_date`: the
-    World Bank also serves projections.
+    `reports/sources/warehouse/latest_years.sql`, never a literal. It is meant
+    to be the latest *observed* year: `stg_wdi` drops every year after the
+    current one, because the World Bank also serves projections, though a
+    current-year projection would still get through.
   - **Eurostat prices are semi-annual.** Chart prices off
     `marts.fct_eu_electricity_prices_semiannual`; the annual column exists to join
     prices to emissions or GDP and is a price nobody paid.

@@ -87,8 +87,7 @@ grain (`dim_grid_emission_factors` asserts one row per country
 *where `is_latest_available`*, which read as a grain turns a country-year
 reference table into a conformed dimension every fact appears to join). And
 conformance is exact name matching, because an alias list would render the defect
-above as a tidy row of ticks. 13 facts, 5 conformed dimensions, and the holes are
-declared with a reason each.
+above as a tidy row of ticks. The holes are declared with a reason each.
 → [`bus_matrix.py`](../src/modern_data_stack/bus_matrix.py),
 [`WAREHOUSE.md`](WAREHOUSE.md#the-bus-matrix)
 
