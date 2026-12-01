@@ -15,6 +15,10 @@ first_purchase as (
     select
         customer_id,
         min(invoice_date) as first_order_date,
+        -- From `purchases`, as the first is: `last_order_date` below reads every
+        -- invoice, and a return after the last order is not a purchase. RFM's
+        -- recency is measured to this one.
+        max(invoice_date) as last_purchase_date,
         min(invoice_month) as cohort_month
     from purchases
     group by customer_id
@@ -81,6 +85,7 @@ select
     f.first_order_date,
     f.cohort_month,
     a.last_order_date,
+    f.last_purchase_date,
     date_diff('day', f.first_order_date, a.last_order_date) as tenure_days,
     a.n_orders,
     a.n_cancellations,

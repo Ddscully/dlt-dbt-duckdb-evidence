@@ -139,6 +139,7 @@ CUSTOMER_SCHEMA = {
     "cohort_month": pl.Utf8,
     "first_order_date": pl.Date,
     "last_order_date": pl.Date,
+    "last_purchase_date": pl.Date,
     "n_orders": pl.Int64,
     "net_revenue_gbp": pl.Float64,
     "avg_order_value_gbp": pl.Float64,
@@ -148,7 +149,10 @@ CUSTOMER_SCHEMA = {
 }
 
 
-def _customer(cid: str, last_order: str, n_orders: int, revenue: float) -> dict:
+def _customer(
+    cid: str, last_order: str, n_orders: int, revenue: float, last_purchase: str | None = None
+) -> dict:
+    """A customer whose last purchase is their last invoice, unless `last_purchase` says otherwise."""
     return {
         "customer_id": cid,
         "country": "United Kingdom",
@@ -156,6 +160,7 @@ def _customer(cid: str, last_order: str, n_orders: int, revenue: float) -> dict:
         "cohort_month": "2010-01",
         "first_order_date": dt.date(2010, 1, 1),
         "last_order_date": dt.date.fromisoformat(last_order),
+        "last_purchase_date": dt.date.fromisoformat(last_purchase or last_order),
         "n_orders": n_orders,
         "net_revenue_gbp": revenue,
         "avg_order_value_gbp": revenue / n_orders,
@@ -235,6 +240,23 @@ def test_recency_is_measured_against_the_extract_not_today():
     out = build_retail_rfm(_customers(rows), dt.date(2011, 12, 9)).collect().sort("customer_id")
     assert out["recency_days"].to_list() == [0, 183]
     assert out["as_of_date"].to_list() == [dt.date(2011, 12, 9)] * 2
+
+
+def test_recency_runs_to_the_last_purchase_not_the_last_return():
+    """Recency means how recently a customer bought. `last_order_date` is the
+    last invoice of any kind, and for 638 customers that is a return after
+    their last order: measured to it, RETURNER scores as recent as BUYER while
+    their last purchase was five months earlier. Both dates ship, so the table
+    shows which one `recency_days` is measured to."""
+    rows = [
+        _customer("BUYER", "2011-12-01", 5, 500.0),
+        _customer("RETURNER", "2011-12-01", 5, 500.0, last_purchase="2011-07-01"),
+    ]
+    out = build_retail_rfm(_customers(rows), dt.date(2011, 12, 9)).collect().sort("customer_id")
+    assert out["customer_id"].to_list() == ["BUYER", "RETURNER"]
+    assert out["recency_days"].to_list() == [8, 161]
+    assert out["last_purchase_date"].to_list() == [dt.date(2011, 12, 1), dt.date(2011, 7, 1)]
+    assert out["last_order_date"].to_list() == [dt.date(2011, 12, 1)] * 2
 
 
 def test_monetary_is_net_so_a_heavy_returner_scores_low():

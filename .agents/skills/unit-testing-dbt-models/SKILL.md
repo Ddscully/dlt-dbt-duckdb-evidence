@@ -495,6 +495,18 @@ reasoning behind each is in `compliance-models`, `retail-models` and
     encode it, so nothing could notice the relationship was false. The
     verification is one query, and it was never run.
 
+- **`fct_co2_estimate_versions` is the tenth, and it held the `dim_retail_customer`
+  trap for the whole time that bullet existed.** Its first and latest estimates
+  were bare `arg_min`/`arg_max`, which skip a null value, and the snapshot
+  keeps null estimates (126 country-years). An estimate OWID adds to a null year
+  would read first = latest = the new value, and a withdrawn one would keep the
+  old value as the latest: revised, and unchanged. Latent, because nothing has
+  been revised yet, so no data test and no number could show it; a code review
+  found it. The fix is the same struct idiom, and the unit test mocks the
+  snapshot as an input, with a withdrawn year, an added year and an ordinary
+  revision; the bare aggregates fail it. **Grep the tree for a trap when it is
+  first fixed**: the grid-factor snapshot uses the same aggregate and is safe
+  only because it stores no nulls.
 - **`expect` is full-set equality, so a model that generates its own rows needs a
   fixture file.** `dim_date` expands its bounds to whole calendar years, so any
   mocked `stg_fx_rates` inside one year yields 366 rows and all 366 must be

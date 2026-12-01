@@ -1188,3 +1188,48 @@ unit_tests:
       rows:
         - {country_iso3: "AAA", year: 2024, hdd_total: 3.5, hdd_minmax_total: 5.5, cdd_total: 1.0}
         - {country_iso3: "BBB", year: 2024, hdd_total: 12.0, hdd_minmax_total: 9.5, cdd_total: 2.0}
+
+  - name: customer_last_purchase_is_a_purchase_not_the_last_invoice
+    model: dim_retail_customer
+    description: >
+      `last_order_date` reads every invoice and `last_purchase_date` only
+      purchases, and RFM's recency is measured to the second: 638 customers
+      return something after their last order, and measured to the return they
+      score as recent buyers. C2 is that customer, buying in January and
+      returning in February, so reading the purchase date off every invoice
+      gives February and fails here. C4's two purchases hold it to `max`
+      rather than `min`, which agree for every customer who bought on one day.
+    given: *customer_fixture
+    expect:
+      rows:
+        - {customer_id: "C2", last_order_date: "2024-02-15", last_purchase_date: "2024-01-15"}
+        - {customer_id: "C3", last_order_date: "2024-03-01", last_purchase_date: "2024-03-01"}
+        - {customer_id: "C4", last_order_date: "2024-02-20", last_purchase_date: "2024-02-20"}
+
+  - name: co2_versions_keep_an_estimate_that_was_added_or_withdrawn
+    model: fct_co2_estimate_versions
+    description: >
+      DuckDB's `arg_min` and `arg_max` skip a row whose value is null, and the
+      snapshot keeps null estimates (126 country-years hold one). So an estimate
+      OWID adds to a null year read first = latest = the new value, and one it
+      withdraws kept the old value as the latest: both rows came out revised
+      and unchanged. Year 2000 is withdrawn, 2001 added, and 2002 is an ordinary
+      revision, so the struct idiom is checked against the case it must not
+      disturb. Per-capita carries the same shape on the other two aggregates.
+    given:
+      - input: ref('snap_co2_estimates')
+        rows:
+          - {country_iso3: "AAA", year: 2000, co2_mt: 5.0, co2_per_capita: 2.5, dbt_valid_from: "2026-01-01 00:00:00"}
+          - {country_iso3: "AAA", year: 2000, co2_mt: null, co2_per_capita: null, dbt_valid_from: "2026-02-01 00:00:00"}
+          - {country_iso3: "AAA", year: 2001, co2_mt: null, co2_per_capita: null, dbt_valid_from: "2026-01-01 00:00:00"}
+          - {country_iso3: "AAA", year: 2001, co2_mt: 7.0, co2_per_capita: 3.5, dbt_valid_from: "2026-02-01 00:00:00"}
+          - {country_iso3: "AAA", year: 2002, co2_mt: 4.0, co2_per_capita: 2.0, dbt_valid_from: "2026-01-01 00:00:00"}
+          - {country_iso3: "AAA", year: 2002, co2_mt: 6.0, co2_per_capita: 3.0, dbt_valid_from: "2026-02-01 00:00:00"}
+      - input: ref('dim_country')
+        rows:
+          - {country_iso3: "AAA", country_name: "Aland", region: "Europe & Central Asia"}
+    expect:
+      rows:
+        - {country_iso3: "AAA", year: 2000, version_count: 2, is_revised: true, first_co2_mt: 5.0, latest_co2_mt: null, co2_mt_change: null, first_co2_per_capita: 2.5, latest_co2_per_capita: null}
+        - {country_iso3: "AAA", year: 2001, version_count: 2, is_revised: true, first_co2_mt: null, latest_co2_mt: 7.0, co2_mt_change: null, first_co2_per_capita: null, latest_co2_per_capita: 3.5}
+        - {country_iso3: "AAA", year: 2002, version_count: 2, is_revised: true, first_co2_mt: 4.0, latest_co2_mt: 6.0, co2_mt_change: 2.0, first_co2_per_capita: 2.0, latest_co2_per_capita: 3.0}
