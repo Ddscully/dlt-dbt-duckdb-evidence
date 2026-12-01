@@ -1206,14 +1206,14 @@ unit_tests:
         - {customer_id: "C3", last_order_date: "2024-03-01", last_purchase_date: "2024-03-01"}
         - {customer_id: "C4", last_order_date: "2024-02-20", last_purchase_date: "2024-02-20"}
 
-  - name: co2_versions_keep_an_estimate_that_was_added_or_withdrawn
+  - name: co2_versions_keep_an_estimate_that_was_added_or_set_to_null
     model: fct_co2_estimate_versions
     description: >
       DuckDB's `arg_min` and `arg_max` skip a row whose value is null, and the
       snapshot keeps null estimates (126 country-years hold one). So an estimate
       OWID adds to a null year read first = latest = the new value, and one it
-      withdraws kept the old value as the latest: both rows came out revised
-      and unchanged. Year 2000 is withdrawn, 2001 added, and 2002 is an ordinary
+      sets to null kept the old value as the latest: both rows came out revised
+      and unchanged. Year 2000 is set to null, 2001 added, and 2002 is an ordinary
       revision, so the struct idiom is checked against the case it must not
       disturb. Per-capita carries the same shape on the other two aggregates.
     given:

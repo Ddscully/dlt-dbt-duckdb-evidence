@@ -273,7 +273,7 @@ def test_monetary_is_net_so_a_heavy_returner_scores_low():
 
 def test_rfm_fetches_only_the_columns_it_keeps():
     """The final `select` is what lets Polars ask DuckDB for a subset of the
-    dimension (12 of its 22 columns, `docs/FOR_REVIEWERS.md` §4). The guard is
+    dimension (13 of its 23 columns, `docs/FOR_REVIEWERS.md` §4). The guard is
     a column nothing uses, and it errors if DuckDB computes it."""
     scan = _duckdb_scan(
         _customers([_customer("A", "2011-12-09", 3, 300.0)]),

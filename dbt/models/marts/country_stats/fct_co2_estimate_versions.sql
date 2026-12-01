@@ -24,8 +24,10 @@ versions as (
         case when count(*) > 1 then max(dbt_valid_from) end as last_revised_at,
         -- The value from the oldest and newest version rows, null included.
         -- A bare `arg_min`/`arg_max` skips a row whose value is null, so an
-        -- estimate OWID added to a null year, or withdrew, would read as
-        -- revised and unchanged. Each value travels in a struct, which is not
+        -- estimate OWID added to a null year, or set to null, would read as
+        -- revised and unchanged. A country-year OWID drops outright is another
+        -- case: the snapshot closes its row without a new version, and this
+        -- model does not read `dbt_valid_to`. Each value travels in a struct, which is not
         -- null when its field is: `dim_retail_customer`'s country code met the
         -- same trap and takes the same way out.
         (arg_min({ 'v': co2_mt }, dbt_valid_from)).v as first_co2_mt,

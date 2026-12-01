@@ -242,7 +242,7 @@ number before.
 
 1. **The Polars step, first — narrowed, not removed.** Both transforms build a
    lazy plan over DuckDB's scan (`.pl(lazy=True)`), so `retail_rfm` fetches
-   only the 12 of `dim_retail_customer`'s 22 columns it keeps, and
+   only the 13 of `dim_retail_customer`'s 23 columns it keeps, and
    `co2_intensity`'s null-GDP filter runs inside DuckDB. What cannot be made
    lazy is the shape of the work: a dense rank over each (income group, year),
    quintile break points over whole columns, a final sort, and a frame
