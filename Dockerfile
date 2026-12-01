@@ -12,7 +12,7 @@
 # `tests/test_dagster_instance.py` refuses a `latest` or a bare name.
 
 FROM node:24.22.3-bookworm-slim AS node
-FROM ghcr.io/astral-sh/uv:0.13.8 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.10 AS uv
 
 FROM python:3.13.18-slim-bookworm
 
