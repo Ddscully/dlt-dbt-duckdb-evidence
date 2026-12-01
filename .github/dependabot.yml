@@ -4,6 +4,14 @@ version: 2
 # The five ecosystems below are the ones with a pinned version in the tree.
 # Monthly and grouped — one open PR per ecosystem — to match the release cadence
 # rather than trickle single-dependency PRs.
+#
+# Security updates are on as well (a repository setting, not this file), and
+# they do not wait for the schedule: a PR opens as soon as an advisory matches a
+# locked version. Each entry that can receive one has a second group,
+# `applies-to: security-updates`, so a burst arrives as one PR per ecosystem and
+# not one per package; ungrouped, turning them on opened one PR for each of
+# fifteen packages at once. `open-pull-requests-limit` does not cap them.
+# Docker images get no security updates, so their entries need no such group.
 
 updates:
   # `astral-sh/setup-uv` is pinned to an exact patch (it stopped publishing
@@ -23,6 +31,9 @@ updates:
     open-pull-requests-limit: 1
     groups:
       actions:
+        patterns: ["*"]
+      actions-security:
+        applies-to: security-updates
         patterns: ["*"]
 
   # uv.lock is committed, so a lockfile refresh is a reviewable diff rather than
@@ -53,6 +64,9 @@ updates:
     groups:
       python:
         patterns: ["*"]
+      python-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # Evidence and its adapters. `reports/`, not the root — that's where
   # package.json and package-lock.json live.
@@ -60,6 +74,11 @@ updates:
   # Deliberately *not* lockfile-only, unlike uv above: these are `^` ranges, so
   # the major is the pin and an Evidence 40 -> 41 bump is a real upgrade worth
   # seeing as a PR. Lockfile-only would silently cap the site at 40.x forever.
+  #
+  # **A green PR here has not built the site.** `ci.yml` never runs npm, and
+  # `pages.yml` builds only on a push to `main`, so build `reports/` from the
+  # PR's lockfile before merging (`npm ci`, then `npm run sources` and
+  # `npm run build`).
   - package-ecosystem: npm
     directory: /reports
     schedule:
@@ -67,6 +86,9 @@ updates:
     open-pull-requests-limit: 1
     groups:
       evidence:
+        patterns: ["*"]
+      evidence-security:
+        applies-to: security-updates
         patterns: ["*"]
 
   # The service images in compose.yaml.
