@@ -119,7 +119,8 @@ The site's DuckDB reader needs the old storage format, so `dbt/profiles.yml`
 asks for it (`config_options`), and the release does the same
 (`publishing-a-release`). `evidence sources` reads the warehouse through
 `@duckdb/node-api` 1.4, which opens storage versions 64 to 67 only, so under
-DuckDB 2 that setting is what keeps the site building
+DuckDB 2 the setting at whichever step creates the file keeps the site building:
+`restore_history` in CI, dbt locally and wherever no release was borrowed
 ([`docs/decisions/0025-the-site-reads-a-v1-format-warehouse.md`](../../../docs/decisions/0025-the-site-reads-a-v1-format-warehouse.md)).
 
 **Only `sources:strict` fails on a warehouse the reader cannot open.** Against a

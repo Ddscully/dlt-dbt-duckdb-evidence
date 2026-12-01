@@ -44,8 +44,8 @@ versions. `@evidence-dev/evidence` pins `@sveltejs/kit` and
 `@sveltejs/adapter-static` exactly, and `core-components` pins `echarts` at
 5.6.0. Most are build and test tooling that never reaches a visitor. The
 shipped JavaScript does contain `echarts` (an XSS advisory, fixed in 6.1.0) and
-PrismJS (DOM clobbering). The site is static, and renders only warehouse data,
-no visitor input.
+PrismJS (DOM clobbering). The site is static and renders only warehouse data:
+its one kind of input is a dropdown whose options come from that data.
 
 ## Decision
 
@@ -61,8 +61,11 @@ floor, and with it the DuckDB 2 upgrade needs no change to the site.
 - **Handing Evidence Parquet instead of the DuckDB file.** It would end the
   coupling to the storage format, since the connection would read exported files
   rather than the warehouse. It costs an export step before every site build and
-  a rewrite of every source query, and buys nothing while the v1.0.0 format
-  works. It is the first fallback, and it is unmeasured.
+  an `initialize.sql` beside the source queries, which the connector runs before
+  each one, to present the files under the schema names they read. That script's
+  errors are swallowed (`.catch(() => null)` in the connector), so a mistake in
+  it would surface as missing tables. It buys nothing while the v1.0.0 format
+  works, and it is the first fallback, unmeasured.
 - **Replacing Evidence now.** The stall and the advisories are real, but nothing
   has broken, and a replacement rewrites every page.
 - **An npm `overrides` entry for the advisories.** It would run Evidence on
@@ -70,9 +73,17 @@ floor, and with it the DuckDB 2 upgrade needs no change to the site.
 
 ## Consequences
 
-- **`storage_compatibility_version` in `dbt/profiles.yml` is load-bearing for
-  the site.** Removed under DuckDB 2, the Pages build stops at the sources step
-  and the previous site keeps serving: it cannot deploy a site without data.
+- **The setting is load-bearing for the site at whichever step creates the
+  file**, because it acts only at creation. In CI that is usually
+  `publish/restore_history.py`, which runs before dbt and creates the warehouse
+  at `PUBLISHED_STORAGE_COMPATIBILITY`. dbt creates it, through
+  `dbt/profiles.yml`, on a local build from empty, under `just serve`, and in a
+  Pages build with no release to borrow from or whose borrow step failed (it
+  soft-fails). The export takes the same constant, and
+  `test_dbt_asks_for_the_same_storage_format_as_the_release` holds the profile
+  to it, so a removal fails `just test` before any build. Past that, a DuckDB 2
+  build that created the file without the setting stops at the sources step,
+  and the previous site keeps serving.
 - **Revisit when any of these holds**, trying the Parquet hand-off before a
   replacement:
   - DuckDB stops writing the v1.0.0 storage format.
